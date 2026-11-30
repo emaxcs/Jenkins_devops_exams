@@ -43,9 +43,9 @@ pipeline {
             steps {
                 sh '''
                     echo "TEST MOVIE DOCS"
-                    curl --fail http://localhost:8001/docs
+                    curl --fail http://localhost:8001/api/v1/movies/docs
                     echo "TEST CAST DOCS"
-                    curl --fail http://localhost:8002/docs
+                    curl --fail http://localhost:8002/api/v1/casts/docs
                     echo "TEST NGINX MOVIE ENDPOINT"
                     curl --fail http://localhost:8080/api/v1/movies/docs
                     echo "TEST NGINX CAST ENDPOINT"
