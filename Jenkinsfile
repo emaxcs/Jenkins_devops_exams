@@ -100,7 +100,7 @@ pipeline {
                     kubectl create deployment nginx --image=nginx:latest -n dev --dry-run=client -o yaml | kubectl apply -f -
 
                     # Montage de la configuration Nginx
-                    kubectl set volume deployment/nginx --name=nginx-config --mount-path=/etc/nginx/conf.d/default.conf --sub-path=default.conf --configmap=nginx-config -n dev
+                    kubectl patch deployment nginx -n dev --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"nginx","volumeMounts":[{"name":"nginx-config","mountPath":"/etc/nginx/conf.d/default.conf","subPath":"default.conf"}]}],"volumes":[{"name":"nginx-config","configMap":{"name":"nginx-config"}}]}}}}'
 
                     # Exposition de Nginx
                     kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n dev --dry-run=client -o yaml | kubectl apply -f -
@@ -154,7 +154,7 @@ pipeline {
                     kubectl create deployment nginx --image=nginx:latest -n qa --dry-run=client -o yaml | kubectl apply -f -
 
                     # Montage de la configuration Nginx
-                    kubectl set volume deployment/nginx --name=nginx-config --mount-path=/etc/nginx/conf.d/default.conf --sub-path=default.conf --configmap=nginx-config -n qa
+                    kubectl patch deployment nginx -n qa --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"nginx","volumeMounts":[{"name":"nginx-config","mountPath":"/etc/nginx/conf.d/default.conf","subPath":"default.conf"}]}],"volumes":[{"name":"nginx-config","configMap":{"name":"nginx-config"}}]}}}}'
 
                     # Exposition de Nginx
                     kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n qa --dry-run=client -o yaml | kubectl apply -f -
@@ -206,7 +206,7 @@ pipeline {
                     kubectl create deployment nginx --image=nginx:latest -n staging --dry-run=client -o yaml | kubectl apply -f -
 
                     # Montage de la configuration Nginx
-                    kubectl set volume deployment/nginx --name=nginx-config --mount-path=/etc/nginx/conf.d/default.conf --sub-path=default.conf --configmap=nginx-config -n staging
+                    kubectl patch deployment nginx -n staging --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"nginx","volumeMounts":[{"name":"nginx-config","mountPath":"/etc/nginx/conf.d/default.conf","subPath":"default.conf"}]}],"volumes":[{"name":"nginx-config","configMap":{"name":"nginx-config"}}]}}}}'
 
                     # Exposition de Nginx
                     kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n staging --dry-run=client -o yaml | kubectl apply -f -
@@ -269,7 +269,7 @@ pipeline {
                     kubectl create deployment nginx --image=nginx:latest -n prod --dry-run=client -o yaml | kubectl apply -f -
 
                     # Montage de la configuration Nginx
-                    kubectl set volume deployment/nginx --name=nginx-config --mount-path=/etc/nginx/conf.d/default.conf --sub-path=default.conf --configmap=nginx-config -n prod
+                    kubectl patch deployment nginx -n dev --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"nginx","volumeMounts":[{"name":"nginx-config","mountPath":"/etc/nginx/conf.d/default.conf","subPath":"default.conf"}]}],"volumes":[{"name":"nginx-config","configMap":{"name":"nginx-config"}}]}}}}'
 
                     # Exposition de Nginx
                     kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n prod --dry-run=client -o yaml | kubectl apply -f -
