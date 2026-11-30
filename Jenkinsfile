@@ -168,9 +168,9 @@ pipeline {
 
     post {
 
-        always {
+        //always {
             // Debug docker compose sh 'docker compose down'
-        }
+        //}
 
         success {
             echo 'Pipeline OK !'
