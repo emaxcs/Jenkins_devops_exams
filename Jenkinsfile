@@ -303,11 +303,13 @@ pipeline {
     post {
 
         always {
-            sh 'docker compose down'
-            kubectl delete namespace dev --ignore-not-found=true
-            kubectl delete namespace qa --ignore-not-found=true
-            kubectl delete namespace staging --ignore-not-found=true
-            kubectl delete namespace prod --ignore-not-found=true
+            sh '''
+                docker compose down
+                kubectl delete namespace dev --ignore-not-found=true
+                kubectl delete namespace qa --ignore-not-found=true
+                kubectl delete namespace staging --ignore-not-found=true
+                kubectl delete namespace prod --ignore-not-found=true
+            '''
         }
 
         success {
