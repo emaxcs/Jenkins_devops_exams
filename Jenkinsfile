@@ -88,10 +88,10 @@ pipeline {
                     cp "$KUBECONFIG" ~/.kube/config
 
                     # Déploiement Movie avec Helm
-                    helm upgrade --install movie_service charts --namespace dev --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+                    helm upgrade --install movie-service charts --namespace dev --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
 
                     # Déploiement Cast avec Helm
-                    helm upgrade --install cast_service charts --namespace dev --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+                    helm upgrade --install cast-service charts --namespace dev --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
 
                     # Création de la ConfigMap Nginx
                     kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n dev --dry-run=client -o yaml | kubectl apply -f -
@@ -142,10 +142,10 @@ pipeline {
                     cp "$KUBECONFIG" ~/.kube/config
 
                     # Déploiement Movie avec Helm
-                    helm upgrade --install movie_service charts --namespace qa --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+                    helm upgrade --install movie-service charts --namespace qa --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
 
                     # Déploiement Cast avec Helm
-                    helm upgrade --install cast_service charts --namespace qa --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+                    helm upgrade --install cast-service charts --namespace qa --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
 
                     # Création de la ConfigMap Nginx
                     kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n qa --dry-run=client -o yaml | kubectl apply -f -
@@ -194,10 +194,10 @@ pipeline {
                     cp "$KUBECONFIG" ~/.kube/config
 
                     # Déploiement Movie avec Helm
-                    helm upgrade --install movie_service charts --namespace staging --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+                    helm upgrade --install movie-service charts --namespace staging --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
 
                     # Déploiement Cast avec Helm
-                    helm upgrade --install cast_service charts --namespace staging --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+                    helm upgrade --install cast-service charts --namespace staging --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
 
                     # Création de la ConfigMap Nginx
                     kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n staging --dry-run=client -o yaml | kubectl apply -f -
@@ -257,10 +257,10 @@ pipeline {
                     cp "$KUBECONFIG" ~/.kube/config
 
                     # Déploiement Movie avec Helm
-                    helm upgrade --install movie_service charts --namespace prod --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+                    helm upgrade --install movie-service charts --namespace prod --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
 
                     # Déploiement Cast avec Helm
-                    helm upgrade --install cast_service charts --namespace prod --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+                    helm upgrade --install cast-service charts --namespace prod --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
 
                     # Création de la ConfigMap Nginx
                     kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n prod --dry-run=client -o yaml | kubectl apply -f -
