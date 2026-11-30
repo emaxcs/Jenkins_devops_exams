@@ -42,11 +42,14 @@ pipeline {
         stage('Test Application') {
             steps {
                 sh '''
-                    curl --fail http://localhost:8001/
-
-                    curl --fail http://localhost:8002/
-
-                    echo "Application OK "
+                    echo "TEST MOVIE DOCS"
+                    curl --fail http://localhost:8001/docs
+                    echo "TEST CAST DOCS"
+                    curl --fail http://localhost:8002/docs
+                    echo "TEST NGINX MOVIE ENDPOINT"
+                    curl --fail http://localhost:8080/api/v1/movies/docs
+                    echo "TEST NGINX CAST ENDPOINT"
+                    curl --fail http://localhost:8080/api/v1/casts/docs
                 '''
             }
         }
