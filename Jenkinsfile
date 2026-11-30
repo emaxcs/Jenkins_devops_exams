@@ -215,7 +215,9 @@ pipeline {
 
         stage('Test PROD') {
             when {
-                branch 'master'
+                expression {
+                    env.GIT_BRANCH == 'origin/master'
+                }
             }
             steps {
                 sh '''
