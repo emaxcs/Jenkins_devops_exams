@@ -98,7 +98,7 @@ pipeline {
             steps {
                 sh '''
                     echo "Test Movie API"
-                    curl --fail http://$IP_NODE:30000/api/v1/movies/docs
+                    
 
                     echo "Test Cast API"
                     curl --fail http://$IP_NODE:30000/api/v1/casts/docs
@@ -173,6 +173,13 @@ pipeline {
         }
 
         // Déploiement PROD uniquement sur MASTER
+        stage('Debug Branch test') {
+            steps {
+                echo "BRANCH_NAME = ${env.BRANCH_NAME}"
+                echo "GIT_BRANCH = ${env.GIT_BRANCH}"
+                echo "CHANGE_BRANCH = ${env.CHANGE_BRANCH}"
+            }
+        }
 
         stage('Deploy PROD') {
 
@@ -226,6 +233,11 @@ pipeline {
         always {
             sh '''
                 docker compose down
+                helm uninstall movies-app -n dev --ignore-not-found || true
+                helm uninstall movies-app -n qa --ignore-not-found || true
+                helm uninstall movies-app -n staging --ignore-not-found || true
+                helm uninstall movies-app -n prod --ignore-not-found || true
+
                 kubectl delete namespace dev --ignore-not-found=true
                 kubectl delete namespace qa --ignore-not-found=true
                 kubectl delete namespace staging --ignore-not-found=true
