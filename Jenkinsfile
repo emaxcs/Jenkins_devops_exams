@@ -85,7 +85,7 @@ pipeline {
 
             steps {
                 sh '''
-                    m -rf ~/.kube/
+                    rm -rf ~/.kube/
                     mkdir ~/.kube/
                     ls
                     cat $KUBECONFIG > ~/.kube/config
@@ -105,7 +105,7 @@ pipeline {
 
             steps {
                 sh '''
-                    m -rf ~/.kube/
+                    rm -rf ~/.kube/
                     mkdir ~/.kube/
                     ls
                     cat $KUBECONFIG > ~/.kube/config
@@ -125,7 +125,7 @@ pipeline {
 
             steps {
                 sh '''
-                    m -rf ~/.kube/
+                    rm -rf ~/.kube/
                     mkdir ~/.kube/
                     ls
                     cat $KUBECONFIG > ~/.kube/config
@@ -156,7 +156,7 @@ pipeline {
                 }
 
                 sh '''
-                    m -rf ~/.kube/
+                    rm -rf ~/.kube/
                     mkdir ~/.kube/
                     ls
                     cat $KUBECONFIG > ~/.kube/config
@@ -171,9 +171,9 @@ pipeline {
 
     post {
 
-        //always {
-            // Debug docker compose sh 'docker compose down'
-        //}
+        always {
+            docker compose sh 'docker compose down'
+        }
 
         success {
             echo 'Pipeline OK !'
