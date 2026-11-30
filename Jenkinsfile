@@ -169,7 +169,7 @@ pipeline {
     post {
 
         always {
-            sh 'docker compose down'
+            // Debug docker compose sh 'docker compose down'
         }
 
         success {
