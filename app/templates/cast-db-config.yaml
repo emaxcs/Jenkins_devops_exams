@@ -1,0 +1,7 @@
+apiVersion: v1
+data:
+  POSTGRES_DB: cast_db_dev
+  POSTGRES_USER: cast_db_username
+kind: ConfigMap
+metadata:
+  name: cast-db-config

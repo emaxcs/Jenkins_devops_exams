@@ -88,28 +88,8 @@ pipeline {
                     mkdir -p ~/.kube
                     cp "$KUBECONFIG" ~/.kube/config
 
-                    # Déploiement Movie avec Helm
-                    helm upgrade --install movie-service charts --namespace dev --create-namespace --set-string image.repository=${DOCKER_ID}/cast-service --set-string image.tag=${DOCKER_TAG} --set service.type=ClusterIP --set service.nodePort=null
-
-                    # Déploiement Cast avec Helm
-                    helm upgrade --install cast-service charts --namespace dev --create-namespace --set-string image.repository=${DOCKER_ID}/cast-service --set-string image.tag=${DOCKER_TAG} --set service.type=ClusterIP --set service.nodePort=null
-
-                    # Création de la ConfigMap Nginx
-                    kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n dev --dry-run=client -o yaml | kubectl apply -f -
-
-                    # Création du Deployment Nginx
-                    kubectl create deployment nginx --image=nginx:latest -n dev --dry-run=client -o yaml | kubectl apply -f -
-
-                    # Montage de la configuration Nginx
-                    kubectl patch deployment nginx -n dev --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"nginx","volumeMounts":[{"name":"nginx-config","mountPath":"/etc/nginx/conf.d/default.conf","subPath":"default.conf"}]}],"volumes":[{"name":"nginx-config","configMap":{"name":"nginx-config"}}]}}}}'
-
-                    # Exposition de Nginx
-                    kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n dev --dry-run=client -o yaml | kubectl apply -f -
-                    kubectl patch service nginx -n dev -p '{"spec":{"ports":[{"port":8080,"targetPort":8080,"nodePort":30000}]}}'
-
-                    # Vérification des déploiements
-                    kubectl rollout status deployment/nginx -n dev --timeout=120s
-                    kubectl get pods,svc -n dev
+                    # Déploiement avec Helm
+                    helm upgrade --install movies-app ./app --namespace dev --create-namespace --set-string images.movieService.repository="${DOCKER_ID}/movie-service" --set-string images.movieService.tag="${DOCKER_TAG}" --set-string images.castService.repository="${DOCKER_ID}/cast-service" --set-string images.castService.tag="${DOCKER_TAG}" --set-string secrets.movieDbPassword="${MOVIE_DB_PASSWORD}" --set-string secrets.castDbPassword="${CAST_DB_PASSWORD}" --set nginx.service.nodePort="30000" --wait --timeout 5m
                 '''
             }
         }
@@ -142,28 +122,8 @@ pipeline {
                     mkdir -p ~/.kube/
                     cp "$KUBECONFIG" ~/.kube/config
 
-                    # Déploiement Movie avec Helm
-                    helm upgrade --install movie-service charts --namespace qa --create-namespace --set-string image.repository=${DOCKER_ID}/cast-service --set-string image.tag=${DOCKER_TAG} --set service.type=ClusterIP --set service.nodePort=null
-
-                    # Déploiement Cast avec Helm
-                    helm upgrade --install cast-service charts --namespace qa --create-namespace --set-string image.repository=${DOCKER_ID}/cast-service --set-string image.tag=${DOCKER_TAG} --set service.type=ClusterIP --set service.nodePort=null
-
-                    # Création de la ConfigMap Nginx
-                    kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n qa --dry-run=client -o yaml | kubectl apply -f -
-
-                    # Création du Deployment Nginx
-                    kubectl create deployment nginx --image=nginx:latest -n qa --dry-run=client -o yaml | kubectl apply -f -
-
-                    # Montage de la configuration Nginx
-                    kubectl patch deployment nginx -n qa --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"nginx","volumeMounts":[{"name":"nginx-config","mountPath":"/etc/nginx/conf.d/default.conf","subPath":"default.conf"}]}],"volumes":[{"name":"nginx-config","configMap":{"name":"nginx-config"}}]}}}}'
-
-                    # Exposition de Nginx
-                    kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n qa --dry-run=client -o yaml | kubectl apply -f -
-                    kubectl patch service nginx -n qa -p '{"spec":{"ports":[{"port":8080,"targetPort":8080,"nodePort":30001}]}}'
-
-                    # Vérification des déploiements
-                    kubectl rollout status deployment/nginx -n qa --timeout=120s
-                    kubectl get pods,svc -n qa
+                    # Déploiement avec Helm
+                    helm upgrade --install movies-app ./app --namespace qa --create-namespace --set-string images.movieService.repository="${DOCKER_ID}/movie-service" --set-string images.movieService.tag="${DOCKER_TAG}" --set-string images.castService.repository="${DOCKER_ID}/cast-service" --set-string images.castService.tag="${DOCKER_TAG}" --set-string secrets.movieDbPassword="${MOVIE_DB_PASSWORD}" --set-string secrets.castDbPassword="${CAST_DB_PASSWORD}" --set nginx.service.nodePort="30001" --wait --timeout 5m
                 '''
             }
         }
@@ -194,28 +154,8 @@ pipeline {
                     mkdir -p ~/.kube/
                     cp "$KUBECONFIG" ~/.kube/config
 
-                    # Déploiement Movie avec Helm
-                    helm upgrade --install movie-service charts --namespace staging --create-namespace --set-string image.repository=${DOCKER_ID}/cast-service --set-string image.tag=${DOCKER_TAG} --set service.type=ClusterIP --set service.nodePort=null
-
-                    # Déploiement Cast avec Helm
-                    helm upgrade --install cast-service charts --namespace staging --create-namespace --set-string image.repository=${DOCKER_ID}/cast-service --set-string image.tag=${DOCKER_TAG} --set service.type=ClusterIP --set service.nodePort=null
-
-                    # Création de la ConfigMap Nginx
-                    kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n staging --dry-run=client -o yaml | kubectl apply -f -
-
-                    # Création du Deployment Nginx
-                    kubectl create deployment nginx --image=nginx:latest -n staging --dry-run=client -o yaml | kubectl apply -f -
-
-                    # Montage de la configuration Nginx
-                    kubectl patch deployment nginx -n staging --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"nginx","volumeMounts":[{"name":"nginx-config","mountPath":"/etc/nginx/conf.d/default.conf","subPath":"default.conf"}]}],"volumes":[{"name":"nginx-config","configMap":{"name":"nginx-config"}}]}}}}'
-
-                    # Exposition de Nginx
-                    kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n staging --dry-run=client -o yaml | kubectl apply -f -
-                    kubectl patch service nginx -n staging -p '{"spec":{"ports":[{"port":8080,"targetPort":8080,"nodePort":30002}]}}'
-
-                    # Vérification des déploiements
-                    kubectl rollout status deployment/nginx -n staging --timeout=120s
-                    kubectl get pods,svc -n staging
+                    # Déploiement avec Helm
+                    helm upgrade --install movies-app ./app --namespace staging --create-namespace --set-string images.movieService.repository="${DOCKER_ID}/movie-service" --set-string images.movieService.tag="${DOCKER_TAG}" --set-string images.castService.repository="${DOCKER_ID}/cast-service" --set-string images.castService.tag="${DOCKER_TAG}" --set-string secrets.movieDbPassword="${MOVIE_DB_PASSWORD}" --set-string secrets.castDbPassword="${CAST_DB_PASSWORD}" --set nginx.service.nodePort="30002" --wait --timeout 5m
                 '''
             }
         }
@@ -257,28 +197,8 @@ pipeline {
                     mkdir -p ~/.kube/
                     cp "$KUBECONFIG" ~/.kube/config
 
-                   # Déploiement Movie avec Helm
-                    helm upgrade --install movie-service charts --namespace prod --create-namespace --set-string image.repository=${DOCKER_ID}/cast-service --set-string image.tag=${DOCKER_TAG} --set service.type=ClusterIP --set service.nodePort=null
-
-                    # Déploiement Cast avec Helm
-                    helm upgrade --install cast-service charts --namespace prod --create-namespace --set-string image.repository=${DOCKER_ID}/cast-service --set-string image.tag=${DOCKER_TAG} --set service.type=ClusterIP --set service.nodePort=null
-
-                    # Création de la ConfigMap Nginx
-                    kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n prod --dry-run=client -o yaml | kubectl apply -f -
-
-                    # Création du Deployment Nginx
-                    kubectl create deployment nginx --image=nginx:latest -n prod --dry-run=client -o yaml | kubectl apply -f -
-
-                    # Montage de la configuration Nginx
-                    kubectl patch deployment nginx -n dev --type=strategic -p '{"spec":{"template":{"spec":{"containers":[{"name":"nginx","volumeMounts":[{"name":"nginx-config","mountPath":"/etc/nginx/conf.d/default.conf","subPath":"default.conf"}]}],"volumes":[{"name":"nginx-config","configMap":{"name":"nginx-config"}}]}}}}'
-
-                    # Exposition de Nginx
-                    kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n prod --dry-run=client -o yaml | kubectl apply -f -
-                    kubectl patch service nginx -n prod -p '{"spec":{"ports":[{"port":8080,"targetPort":8080,"nodePort":30003}]}}'
-
-                    # Vérification des déploiements
-                    kubectl rollout status deployment/nginx -n prod --timeout=120s
-                    kubectl get pods,svc -n prod
+                    # Déploiement avec Helm
+                    helm upgrade --install movies-app ./app --namespace prod --create-namespace --set-string images.movieService.repository="${DOCKER_ID}/movie-service" --set-string images.movieService.tag="${DOCKER_TAG}" --set-string images.castService.repository="${DOCKER_ID}/cast-service" --set-string images.castService.tag="${DOCKER_TAG}" --set-string secrets.movieDbPassword="${MOVIE_DB_PASSWORD}" --set-string secrets.castDbPassword="${CAST_DB_PASSWORD}" --set nginx.service.nodePort="30003" --wait --timeout 5m
                 '''
             }
         }
