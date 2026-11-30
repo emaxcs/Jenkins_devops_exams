@@ -5,6 +5,7 @@ pipeline {
     environment {
         DOCKER_ID = "emaxcs"
         DOCKER_TAG = "v.${BUILD_ID}.0"
+        IP_NODE = "34.252.192.78"
     }
 
     stages {
