@@ -184,8 +184,11 @@ pipeline {
         stage('Deploy PROD') {
 
             when {
-                branch 'master'
+                expression {
+                    env.GIT_BRANCH == 'origin/master'
+                }
             }
+
 
             environment {
                 KUBECONFIG = credentials('config')
