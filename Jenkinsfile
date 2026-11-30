@@ -78,19 +78,51 @@ pipeline {
         // Déploiement DEV
 
         stage('Deploy DEV') {
-
             environment {
                 KUBECONFIG = credentials('config')
             }
-
             steps {
                 sh '''
-                    rm -rf ~/.kube/
-                    mkdir ~/.kube/
-                    ls
-                    cat $KUBECONFIG > ~/.kube/config
-                    helm upgrade --install app charts --namespace dev --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=NodePort --set service.nodePort=30000
-                    kubectl get pods -n dev
+                    rm -rf ~/.kube
+                    mkdir -p ~/.kube
+                    cp "$KUBECONFIG" ~/.kube/config
+
+                    # Déploiement Movie avec Helm
+                    helm upgrade --install movie_service charts --namespace dev --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+
+                    # Déploiement Cast avec Helm
+                    helm upgrade --install cast_service charts --namespace dev --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+
+                    # Création de la ConfigMap Nginx
+                    kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n dev --dry-run=client -o yaml | kubectl apply -f -
+
+                    # Création du Deployment Nginx
+                    kubectl create deployment nginx --image=nginx:latest -n dev --dry-run=client -o yaml | kubectl apply -f -
+
+                    # Montage de la configuration Nginx
+                    kubectl set volume deployment/nginx --name=nginx-config --mount-path=/etc/nginx/conf.d/default.conf --sub-path=default.conf --configmap=nginx-config -n dev
+
+                    # Exposition de Nginx
+                    kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n dev --dry-run=client -o yaml | kubectl apply -f -
+                    kubectl patch service nginx -n dev -p '{"spec":{"ports":[{"port":8080,"targetPort":8080,"nodePort":30000}]}}'
+
+                    # Vérification des déploiements
+                    kubectl rollout status deployment/nginx -n dev --timeout=120s
+                    kubectl get pods,svc -n dev
+                '''
+            }
+        }
+
+        stage('Test DEV') {
+            steps {
+                sh '''
+                    echo "Test Movie API"
+                    curl --fail http://IP_NODE:30000/api/v1/movies/docs
+
+                    echo "Test Cast API"
+                    curl --fail http://IP_NODE:30000/api/v1/casts/docs
+
+                    echo "Tous les tests DEV sont OK"
                 '''
             }
         }
@@ -105,12 +137,44 @@ pipeline {
 
             steps {
                 sh '''
-                    rm -rf ~/.kube/
-                    mkdir ~/.kube/
-                    ls
-                    cat $KUBECONFIG > ~/.kube/config
-                    helm upgrade --install app charts --namespace qa --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=NodePort --set service.nodePort=30001
-                    kubectl get pods -n qa
+                    rm -rf ~/.kube
+                    mkdir -p ~/.kube/
+                    cp "$KUBECONFIG" ~/.kube/config
+
+                    # Déploiement Movie avec Helm
+                    helm upgrade --install movie_service charts --namespace qa --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+
+                    # Déploiement Cast avec Helm
+                    helm upgrade --install cast_service charts --namespace qa --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+
+                    # Création de la ConfigMap Nginx
+                    kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n qa --dry-run=client -o yaml | kubectl apply -f -
+
+                    # Création du Deployment Nginx
+                    kubectl create deployment nginx --image=nginx:latest -n qa --dry-run=client -o yaml | kubectl apply -f -
+
+                    # Montage de la configuration Nginx
+                    kubectl set volume deployment/nginx --name=nginx-config --mount-path=/etc/nginx/conf.d/default.conf --sub-path=default.conf --configmap=nginx-config -n qa
+
+                    # Exposition de Nginx
+                    kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n qa --dry-run=client -o yaml | kubectl apply -f -
+                    kubectl patch service nginx -n qa -p '{"spec":{"ports":[{"port":8080,"targetPort":8080,"nodePort":30001}]}}'
+
+                    # Vérification des déploiements
+                    kubectl rollout status deployment/nginx -n qa --timeout=120s
+                    kubectl get pods,svc -n qa
+                '''
+            }
+        }
+
+        stage('Test QA') {
+            steps {
+                sh '''
+                    echo "Test Movie API QA"
+                    curl --fail http://IP_NODE:30001/api/v1/movies/docs
+
+                    echo "Test Cast API QA"
+                    curl --fail http://IP_NODE:30001/api/v1/casts/docs
                 '''
             }
         }
@@ -125,12 +189,44 @@ pipeline {
 
             steps {
                 sh '''
-                    rm -rf ~/.kube/
-                    mkdir ~/.kube/
-                    ls
-                    cat $KUBECONFIG > ~/.kube/config
-                    helm upgrade --install app charts --namespace staging --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=NodePort --set service.nodePort=30002
-                    kubectl get pods -n staging
+                    rm -rf ~/.kube
+                    mkdir -p ~/.kube/
+                    cp "$KUBECONFIG" ~/.kube/config
+
+                    # Déploiement Movie avec Helm
+                    helm upgrade --install movie_service charts --namespace staging --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+
+                    # Déploiement Cast avec Helm
+                    helm upgrade --install cast_service charts --namespace staging --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+
+                    # Création de la ConfigMap Nginx
+                    kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n staging --dry-run=client -o yaml | kubectl apply -f -
+
+                    # Création du Deployment Nginx
+                    kubectl create deployment nginx --image=nginx:latest -n staging --dry-run=client -o yaml | kubectl apply -f -
+
+                    # Montage de la configuration Nginx
+                    kubectl set volume deployment/nginx --name=nginx-config --mount-path=/etc/nginx/conf.d/default.conf --sub-path=default.conf --configmap=nginx-config -n staging
+
+                    # Exposition de Nginx
+                    kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n staging --dry-run=client -o yaml | kubectl apply -f -
+                    kubectl patch service nginx -n staging -p '{"spec":{"ports":[{"port":8080,"targetPort":8080,"nodePort":30002}]}}'
+
+                    # Vérification des déploiements
+                    kubectl rollout status deployment/nginx -n staging --timeout=120s
+                    kubectl get pods,svc -n staging
+                '''
+            }
+        }
+
+        stage('Test STAGING') {
+            steps {
+                sh '''
+                    echo "Test Movie API STAGING"
+                    curl --fail http://IP_NODE:30002/api/v1/movies/docs
+
+                    echo "Test Cast API STAGING"
+                    curl --fail http://IP_NODE:30002/api/v1/casts/docs
                 '''
             }
         }
@@ -156,12 +252,47 @@ pipeline {
                 }
 
                 sh '''
-                    rm -rf ~/.kube/
-                    mkdir ~/.kube/
-                    ls
-                    cat $KUBECONFIG > ~/.kube/config
-                    helm upgrade --install app charts --namespace prod --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=NodePort --set service.nodePort=30003
-                    kubectl get pods -n prod
+                    rm -rf ~/.kube
+                    mkdir -p ~/.kube/
+                    cp "$KUBECONFIG" ~/.kube/config
+
+                    # Déploiement Movie avec Helm
+                    helm upgrade --install movie_service charts --namespace prod --create-namespace --set image.repository=$DOCKER_ID/movie-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+
+                    # Déploiement Cast avec Helm
+                    helm upgrade --install cast_service charts --namespace prod --set image.repository=$DOCKER_ID/cast-service --set image.tag=$DOCKER_TAG --set service.type=ClusterIP
+
+                    # Création de la ConfigMap Nginx
+                    kubectl create configmap nginx-config --from-file=default.conf=nginx_config.conf -n prod --dry-run=client -o yaml | kubectl apply -f -
+
+                    # Création du Deployment Nginx
+                    kubectl create deployment nginx --image=nginx:latest -n prod --dry-run=client -o yaml | kubectl apply -f -
+
+                    # Montage de la configuration Nginx
+                    kubectl set volume deployment/nginx --name=nginx-config --mount-path=/etc/nginx/conf.d/default.conf --sub-path=default.conf --configmap=nginx-config -n prod
+
+                    # Exposition de Nginx
+                    kubectl expose deployment nginx --name=nginx --port=8080 --target-port=8080 --type=NodePort -n prod --dry-run=client -o yaml | kubectl apply -f -
+                    kubectl patch service nginx -n prod -p '{"spec":{"ports":[{"port":8080,"targetPort":8080,"nodePort":30003}]}}'
+
+                    # Vérification des déploiements
+                    kubectl rollout status deployment/nginx -n prod --timeout=120s
+                    kubectl get pods,svc -n prod
+                '''
+            }
+        }
+
+        stage('Test PROD') {
+            when {
+                branch 'master'
+            }
+            steps {
+                sh '''
+                    echo "Test Movie API PROD"
+                    curl --fail http://IP_NODE:30003/api/v1/movies/docs
+
+                    echo "Test Cast API PROD"
+                    curl --fail http://IP_NODE:30003/api/v1/casts/docs
                 '''
             }
         }
@@ -172,7 +303,7 @@ pipeline {
     post {
 
         always {
-            docker compose sh 'docker compose down'
+            sh 'docker compose down'
         }
 
         success {
