@@ -118,10 +118,10 @@ pipeline {
             steps {
                 sh '''
                     echo "Test Movie API"
-                    curl --fail http://IP_NODE:30000/api/v1/movies/docs
+                    curl --fail http://$IP_NODE:30000/api/v1/movies/docs
 
                     echo "Test Cast API"
-                    curl --fail http://IP_NODE:30000/api/v1/casts/docs
+                    curl --fail http://$IP_NODE:30000/api/v1/casts/docs
 
                     echo "Tous les tests DEV sont OK"
                 '''
@@ -172,10 +172,10 @@ pipeline {
             steps {
                 sh '''
                     echo "Test Movie API QA"
-                    curl --fail http://IP_NODE:30001/api/v1/movies/docs
+                    curl --fail http://$IP_NODE:30001/api/v1/movies/docs
 
                     echo "Test Cast API QA"
-                    curl --fail http://IP_NODE:30001/api/v1/casts/docs
+                    curl --fail http://$IP_NODE:30001/api/v1/casts/docs
                 '''
             }
         }
@@ -224,10 +224,10 @@ pipeline {
             steps {
                 sh '''
                     echo "Test Movie API STAGING"
-                    curl --fail http://IP_NODE:30002/api/v1/movies/docs
+                    curl --fail http://$IP_NODE:30002/api/v1/movies/docs
 
                     echo "Test Cast API STAGING"
-                    curl --fail http://IP_NODE:30002/api/v1/casts/docs
+                    curl --fail http://$IP_NODE:30002/api/v1/casts/docs
                 '''
             }
         }
@@ -290,10 +290,10 @@ pipeline {
             steps {
                 sh '''
                     echo "Test Movie API PROD"
-                    curl --fail http://IP_NODE:30003/api/v1/movies/docs
+                    curl --fail http://$IP_NODE:30003/api/v1/movies/docs
 
                     echo "Test Cast API PROD"
-                    curl --fail http://IP_NODE:30003/api/v1/casts/docs
+                    curl --fail http://$IP_NODE:30003/api/v1/casts/docs
                 '''
             }
         }
